@@ -72,3 +72,24 @@ const withFigures = (text: string) =>
     })
   }
 </Section>
+
+<script>
+  // Крупные цифры в достижениях проявляются, когда их строка вошла в экран. Движение описано в стилях.
+  const figures = document.querySelectorAll('#experience .num');
+  if (!('IntersectionObserver' in window)) {
+    figures.forEach((figure) => figure.classList.add('is-in'));
+  } else {
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-in');
+          seen.unobserve(entry.target);
+        }
+      },
+      // Нижняя шестая часть экрана не считается: цифра проявляется там, где на неё уже смотрят.
+      { threshold: 1, rootMargin: '0px 0px -16% 0px' },
+    );
+    figures.forEach((figure) => seen.observe(figure));
+  }
+</script>

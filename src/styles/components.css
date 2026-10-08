@@ -104,8 +104,9 @@
 /* ---------- «Снаружи и изнутри» ---------- */
 .xray-block { padding: 0 14px 14px 0; }
 .xray {
-  --pos: 40%;
+  --pos: 39%;
   position: relative; height: 392px; overflow: hidden; isolation: isolate;
+  cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none;
   background: var(--code-bg);
   border: var(--border-thin) solid var(--frame-border); border-radius: var(--radius-md);
   box-shadow: var(--frame-shadow);
@@ -120,6 +121,7 @@
 .xray-form {
   position: absolute; inset: 0;
   transform: translateX(var(--pos));
+  transition: transform var(--dur-base) var(--ease-out);
   box-shadow: -18px 0 36px -18px rgba(0, 0, 0, 0.45);
 }
 .xray-chip {
@@ -127,23 +129,49 @@
   font: 500 0.6875rem / 1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
   border-radius: var(--radius-sm);
 }
-.xray-chip-inside { left: 20px; top: 18px; background: var(--color-accent); color: var(--color-on-accent); }
+.xray-chip-inside {
+  left: 20px; top: 18px; background: var(--color-accent); color: var(--color-on-accent);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
 .xray-chip-outside { right: 14px; bottom: 14px; background: #1a1a1a; color: #fff; }
+/* Штатный ползунок невидим и указатель не ловит: он нужен клавиатуре и экранным читалкам.
+   Указателем блок двигает скрипт в Xray.astro. */
 .xray-range {
   position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; margin: 0;
-  opacity: 0; cursor: ew-resize; touch-action: pan-y;
+  opacity: 0; pointer-events: none;
 }
+/* Линия с ручкой: слой во весь блок, сдвинутый на ту же долю, что и форма.
+   Так двигается только transform, раскладка не пересчитывается. */
 .xray-handle {
-  position: absolute; top: 0; bottom: 0; left: var(--pos); z-index: 3;
-  width: 2px; background: var(--color-accent); pointer-events: none;
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  transform: translateX(var(--pos));
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+}
+.xray-handle::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -1px;
+  width: 2px; background: var(--color-accent);
 }
 .xray-knob {
-  position: absolute; top: 50%; left: 50%;
+  position: absolute; top: 50%; left: 0;
   display: grid; place-items: center; width: 46px; height: 46px; margin: -23px 0 0 -23px;
   border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent);
   box-shadow: var(--shadow-float);
 }
 .xray-range:focus-visible ~ .xray-handle .xray-knob { outline: 3px solid var(--color-text); outline-offset: 3px; }
+.xray.is-dragging .xray-form, .xray.is-dragging .xray-handle { transition: none; }
+
+/* Вступление: пока блок не показан, форма закрывает код, линия и подпись «Изнутри» скрыты.
+   Класс is-intro даёт один длинный переезд на место. Без скриптов и при настройке
+   «уменьшить движение» блок сразу стоит в положении покоя. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js .xray:not(.is-ready) { --pos: 0%; }
+  .js .xray:not(.is-ready) :is(.xray-form, .xray-handle, .xray-chip-inside) { transition: none; }
+  .js .xray:not(.is-ready) :is(.xray-handle, .xray-chip-inside) { opacity: 0; }
+  .xray.is-intro :is(.xray-form, .xray-handle, .xray-chip-inside) {
+    transition-duration: var(--dur-slower); transition-timing-function: var(--ease-move);
+    transition-delay: var(--delay-intro);
+  }
+}
 .xray-hint { margin-top: var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); }
 
 /* Форма 1С: это рисунок чужого интерфейса, его цвета от темы сайта не зависят. */
@@ -176,8 +204,19 @@
 }
 .stats > div { padding: var(--space-5) var(--space-5) var(--space-5) 0; }
 .stats > div + div { padding-left: var(--space-5); border-left: var(--border-thin) solid var(--color-line); }
-.stats dt { font: 500 var(--text-stat) / 1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+.stats dt { overflow: hidden; font: 500 var(--text-stat) / 1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+.stats dt span { display: inline-block; }
 .stats dd { margin-top: var(--space-2); font-size: 0.9375rem; color: var(--color-text-muted); }
+/* Появление: цифры по очереди поднимаются из-за нижней кромки своей строки.
+   Класс is-queued ставит скрипт в Hero.astro, когда рядом ещё играет вступление блока. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js .stats dt span {
+    transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  .js .stats.is-queued dt span { transition-delay: calc(var(--delay-queue) + var(--i, 0) * var(--stagger)); }
+  .js .stats:not(.is-in) dt span { transform: translateY(100%); opacity: 0; transition: none; }
+}
 
 /* ---------- Секции ---------- */
 .section { padding: var(--space-10) 0 0; }
@@ -231,6 +270,11 @@
 .num {
   font: 500 1.35em / 1 var(--font-display); font-variant-numeric: lining-nums;
   color: var(--color-text); white-space: nowrap;
+}
+/* Цифра проявляется, когда её строка оказалась на экране: без счёта и без сдвига слов. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js .num { transition: opacity var(--dur-slower) var(--ease-out) var(--dur-fast); }
+  .js .num:not(.is-in) { opacity: 0.25; transition: none; }
 }
 
 /* ---------- Репозитории ---------- */

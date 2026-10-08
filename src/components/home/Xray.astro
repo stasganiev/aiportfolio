@@ -1,5 +1,6 @@
 ---
 // Блок «снаружи и изнутри»: форма 1С сдвигается и открывает свой код.
+// При первом появлении на экране форма сама отъезжает на место (вступление).
 // Код и форма остаются на русском на всех языках: кириллица 1С работает как знак.
 // Переводятся подписи сторон, подсказка и подписи для экранных читалок.
 import type { HomeTexts } from '../../texts';
@@ -60,7 +61,7 @@ const { texts } = Astro.props;
     <span class="xray-chip xray-chip-inside" aria-hidden="true">{texts.inside}</span>
     <span class="xray-chip xray-chip-outside" aria-hidden="true">{texts.outside}</span>
 
-    <input class="xray-range" type="range" min="0" max="100" value="46" aria-label={texts.range} />
+    <input class="xray-range" type="range" min="0" max="100" step="5" value="40" aria-label={texts.range} />
     <div class="xray-handle" aria-hidden="true">
       <span class="xray-knob">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"></path></svg>
@@ -71,13 +72,98 @@ const { texts } = Astro.props;
 </div>
 
 <script>
-  // Ползунок двигает форму вправо и открывает код под ней.
-  // Плавное появление и остальная анимация придут на этапе 9.
-  const range = document.querySelector<HTMLInputElement>('.xray-range');
-  const box = range?.closest<HTMLElement>('.xray');
-  if (range && box) {
-    const setPosition = () => box.style.setProperty('--pos', `${Number(range.value) * 0.84}%`);
-    range.addEventListener('input', setPosition);
-    setPosition();
+  // Линия делит блок: слева код, справа форма. Её положение лежит в --pos, в процентах ширины блока.
+  // Указателем линию двигают за любое место блока, клавишами через скрытый ползунок.
+  const box = document.querySelector<HTMLElement>('.xray');
+  const range = box?.querySelector<HTMLInputElement>('.xray-range');
+  const form = box?.querySelector<HTMLElement>('.xray-form');
+  if (box && range && form) {
+    // Края хода: ручка с обводкой фокуса не уходит под рамку, вторая сторона всегда видна полоской.
+    const MIN = 9;
+    const MAX = 84;
+    const fromRange = () => MIN + (Number(range.value) / 100) * (MAX - MIN);
+    const under = (event: PointerEvent) => {
+      // Отсчёт от внутреннего края рамки: от него же стили считают сдвиг формы и линии.
+      const left = box.getBoundingClientRect().left + box.clientLeft;
+      return ((event.clientX - left) / box.clientWidth) * 100;
+    };
+    const place = (value: number) => {
+      const pos = Math.min(MAX, Math.max(MIN, value));
+      box.style.setProperty('--pos', `${pos}%`);
+      return pos;
+    };
+    const moveTo = (value: number) => {
+      const pos = place(value);
+      range.value = String(Math.round(((pos - MIN) / (MAX - MIN)) * 100));
+    };
+
+    // Вступление: до него форма закрывает код (так задано в стилях), потом отъезжает на место.
+    // Играет один раз, когда блок оказался на экране. Любое действие человека его отменяет.
+    const ready = () => {
+      box.classList.add('is-ready');
+      box.classList.remove('is-intro');
+    };
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || !('IntersectionObserver' in window)) {
+      ready();
+    } else {
+      // Вступление ждёт шрифты, но не дольше трёх секунд: иначе код под формой
+      // меняет начертание посреди движения, а страница в это время пересчитывает раскладку.
+      const fonts = Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 3000))]);
+      const seen = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry?.isIntersecting) return;
+          seen.disconnect();
+          fonts.then(() => {
+            if (!box.classList.contains('is-ready')) box.classList.add('is-ready', 'is-intro');
+          });
+        },
+        { threshold: 0.6 },
+      );
+      seen.observe(box);
+      form.addEventListener('transitionend', () => box.classList.remove('is-intro'));
+    }
+
+    range.addEventListener('input', () => {
+      ready();
+      place(fromRange());
+    });
+
+    // Мышь ставит линию сразу по нажатию. Палец сначала должен пойти вбок:
+    // так прокрутка страницы поверх блока линию не трогает. Касание без движения работает как щелчок.
+    let drag: { id: number; x: number; y: number; moving: boolean } | null = null;
+    // Нажатие мыши по блоку не должно уводить фокус с ползунка: после мыши линию двигают стрелками.
+    box.addEventListener('mousedown', (event) => event.preventDefault());
+    box.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      ready();
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moving: false };
+      box.setPointerCapture(event.pointerId);
+      if (event.pointerType === 'mouse') {
+        moveTo(under(event));
+        range.focus({ preventScroll: true });
+      }
+    });
+    box.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (!drag.moving) {
+        const dx = Math.abs(event.clientX - drag.x);
+        const dy = Math.abs(event.clientY - drag.y);
+        const mouse = event.pointerType === 'mouse';
+        if (dx < (mouse ? 3 : 6) || (!mouse && dx < dy)) return;
+        drag.moving = true;
+        // При перетаскивании линия идёт за указателем без плавности, иначе она отстаёт.
+        box.classList.add('is-dragging');
+      }
+      moveTo(under(event));
+    });
+    const release = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (event.type === 'pointerup' && !drag.moving && event.pointerType !== 'mouse') moveTo(under(event));
+      box.classList.remove('is-dragging');
+      drag = null;
+    };
+    box.addEventListener('pointerup', release);
+    box.addEventListener('pointercancel', release);
   }
 </script>

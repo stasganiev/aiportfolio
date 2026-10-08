@@ -59,9 +59,9 @@ const stats = [
   <div class="wrap">
     <dl class="stats">
       {
-        stats.map((item) => (
-          <div>
-            <dt>{item.value}</dt>
+        stats.map((item, index) => (
+          <div style={`--i: ${index}`}>
+            <dt><span>{item.value}</span></dt>
             <dd>{plural(lang, item.value, item.forms)}</dd>
           </div>
         ))
@@ -69,3 +69,33 @@ const stats = [
     </dl>
   </div>
 </section>
+
+<script>
+  // Цифры появляются, когда полоса впервые оказалась на экране. Само движение описано в стилях.
+  // Если рядом ещё не отыграло вступление блока «снаружи и изнутри», цифры ждут: два движения не спорят.
+  const stats = document.querySelector<HTMLElement>('.stats');
+  if (stats) {
+    if (!('IntersectionObserver' in window)) {
+      stats.classList.add('is-in');
+    } else {
+      // Шрифтов цифры ждут так же, как вступление блока в Xray.astro: оба движения стартуют вместе.
+      const fonts = Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 3000))]);
+      const seen = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry?.isIntersecting) return;
+          seen.disconnect();
+          fonts.then(() => {
+            const xray = document.querySelector('.xray');
+            const box = xray?.getBoundingClientRect();
+            const onScreen = box && box.top < window.innerHeight && box.bottom > 0;
+            const introAhead = xray && (!xray.classList.contains('is-ready') || xray.classList.contains('is-intro'));
+            stats.classList.toggle('is-queued', Boolean(onScreen && introAhead));
+            stats.classList.add('is-in');
+          });
+        },
+        { threshold: 0.5 },
+      );
+      seen.observe(stats);
+    }
+  }
+</script>

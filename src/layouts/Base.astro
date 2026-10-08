@@ -64,9 +64,12 @@ const absolute = (locale: Locale) => new URL(localePath(locale, pagePath), Astro
     <link rel="manifest" href={publicPath('site.webmanifest')} />
 
     {/* Тема ставится до отрисовки страницы, чтобы она не мигала светлой.
-        Порядок: выбор человека, затем настройка системы. */}
+        Порядок: выбор человека, затем настройка системы.
+        Класс js отмечает, что скрипты работают: только с ним стили прячут то,
+        что потом появляется движением. Без скриптов всё стоит на месте. */}
     <script is:inline>
       (function () {
+        document.documentElement.classList.add('js');
         var saved = null;
         try {
           saved = localStorage.getItem('theme');
