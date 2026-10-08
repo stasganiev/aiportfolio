@@ -48,6 +48,10 @@ const homeSchema = z.strictObject({
     format: text,
     button: text,
     testimonials_title: text,
+    /** Подписи стрелок и точек у ленты отзывов: их читают экранные читалки. */
+    testimonials_prev: text,
+    testimonials_next: text,
+    testimonials_position: text,
     cohort: text,
   }),
   companies: z.strictObject({

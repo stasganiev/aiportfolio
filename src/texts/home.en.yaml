@@ -51,6 +51,9 @@ courses:
   format: "Format:"
   button: "Programme and enrolment"
   testimonials_title: "What graduates say" # C4
+  testimonials_prev: "Previous testimonial" # C6
+  testimonials_next: "Next testimonial"
+  testimonials_position: "Testimonial {n}"
   cohort: "cohort {n}"
 
 companies:

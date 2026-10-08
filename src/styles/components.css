@@ -357,10 +357,37 @@ a.entry-title:hover { text-decoration-color: var(--color-text); }
 .quote blockquote { font: italic 500 1.2rem / 1.45 var(--font-display); font-variant-numeric: lining-nums; }
 .quote figcaption { margin-top: var(--space-3); font: 500 var(--text-xs) / 1.4 var(--font-mono); color: var(--color-text-muted); }
 
-/* Несколько цитат рядом: отзывы выпускников. */
+/* Отзывы выпускников: лента по одному отзыву. Листает её сам браузер (scroll-snap),
+   стрелки и точки добавляет скрипт в Courses.astro. Без скриптов их нет, лента листается пальцем. */
 .subhead { margin-top: var(--space-8); }
-.quotes { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-7) var(--space-8); margin-top: var(--space-6); }
+.quotes { max-width: 46em; margin-top: var(--space-6); }
+.quotes-track {
+  display: flex; align-items: flex-start; gap: var(--space-6); margin: 0; padding: 0; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.quotes-track::-webkit-scrollbar { display: none; }
+.quotes-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
 .quotes .quote { max-width: none; margin-top: 0; }
+.quotes-nav { display: none; align-items: center; gap: var(--space-2); margin-top: var(--space-5); }
+.js .quotes-nav { display: flex; }
+.quotes-arrow { border: var(--border-strong) solid var(--button-ghost-border); }
+.quotes-dots { display: flex; }
+/* Точка маленькая, зона нажатия 44×44. */
+.quotes-dot {
+  display: grid; place-items: center; width: var(--touch-min); height: var(--touch-min);
+  padding: 0; border: 0; background: none; cursor: pointer;
+}
+.quotes-dot::before {
+  content: ""; width: 10px; height: 10px; border-radius: 50%;
+  border: var(--border-strong) solid var(--color-text-muted);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.quotes-dot:hover::before { border-color: var(--color-text); }
+.quotes-dot[aria-current]::before { background: var(--color-accent); border-color: var(--color-text); }
+@media (prefers-reduced-motion: no-preference) {
+  .quotes-track { scroll-behavior: smooth; }
+}
 
 /* ---------- Фото ---------- */
 .frame { margin: 0 var(--space-3) var(--space-3) 0; }
@@ -466,7 +493,7 @@ a.entry-title:hover { text-decoration-color: var(--color-text); }
   .stats > div:nth-child(3) { padding-left: 0; border-left: 0; }
   .stats > div:nth-child(n+3) { border-top: var(--border-thin) solid var(--color-line); }
   .section { padding-top: var(--space-9); }
-  .duo, .quotes, .row, .xp, .contact-form, .kit-photos { grid-template-columns: 1fr; }
+  .duo, .row, .xp, .contact-form, .kit-photos { grid-template-columns: 1fr; }
   .xp { padding: var(--space-5) 0; }
   .footer-row { flex-direction: column; align-items: flex-start; }
   .subhead { margin-top: var(--space-7); }

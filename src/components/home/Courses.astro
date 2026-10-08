@@ -1,5 +1,6 @@
 ---
 // «Курсы»: две карточки из courses.yaml и отзывы выпускников из testimonials.yaml.
+// Отзывы показаны по одному: лента со стрелками (переход по кругу) и точками под ней.
 // Дат потоков и статусов набора здесь нет: расписание живёт на лендингах школы.
 // Курсы ведутся на русском: на английской и сербской страницах название переведено,
 // под ним стоит русский оригинал с пометкой языка, отзывы подписаны как перевод.
@@ -58,18 +59,92 @@ const count = (n: number, forms: HomeTexts['courses']['modules']) => `${n} ${plu
     }
   </div>
 
-  <h3 class="subhead">{texts.testimonials_title}</h3>
-  <div class="quotes">
-    {
-      testimonials.map((item) => (
-        <figure class="quote">
-          <blockquote>{item.quote[lang]}</blockquote>
-          <figcaption>
-            {item.author[lang]}, {item.course_label[lang]}, {fill(texts.cohort, { n: item.cohort }, lang)}
-            {translated && <> · {t('testimonial.translated')}</>}
-          </figcaption>
-        </figure>
-      ))
-    }
+  <h3 class="subhead" id="testimonials-title">{texts.testimonials_title}</h3>
+  <div class="quotes" role="group" aria-labelledby="testimonials-title" data-quotes>
+    <ul class="quotes-track" data-quotes-track>
+      {
+        testimonials.map((item) => (
+          <li class="quotes-slide">
+            <figure class="quote">
+              <blockquote>{item.quote[lang]}</blockquote>
+              <figcaption>
+                {item.author[lang]}, {item.course_label[lang]}, {fill(texts.cohort, { n: item.cohort }, lang)}
+                {translated && <> · {t('testimonial.translated')}</>}
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="quotes-nav">
+      <button type="button" class="icon-button quotes-arrow" data-quotes-step="-1" aria-label={texts.testimonials_prev}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+      </button>
+      <div class="quotes-dots">
+        {
+          testimonials.map((_, index) => (
+            <button
+              type="button"
+              class="quotes-dot"
+              data-quotes-dot
+              aria-label={fill(texts.testimonials_position, { n: index + 1 }, lang)}
+              aria-current={index === 0 ? 'true' : undefined}
+            />
+          ))
+        }
+      </div>
+      <button type="button" class="icon-button quotes-arrow" data-quotes-step="1" aria-label={texts.testimonials_next}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </button>
+    </div>
   </div>
 </Section>
+
+<script>
+  // Отзывы стоят лентой по одному. Листает её сам браузер (scroll-snap): пальцем, колесом и клавишами
+  // лента работает и без этого скрипта. Скрипт добавляет стрелки с переходом по кругу и точки.
+  const root = document.querySelector<HTMLElement>('[data-quotes]');
+  const track = root?.querySelector<HTMLElement>('[data-quotes-track]');
+  if (root && track) {
+    const slides = [...track.children] as HTMLElement[];
+    const dots = [...root.querySelectorAll<HTMLElement>('[data-quotes-dot]')];
+    const offset = (index: number) => slides[index]!.offsetLeft - slides[0]!.offsetLeft;
+    const nearest = () =>
+      slides.reduce((best, _, index) => (Math.abs(offset(index) - track.scrollLeft) < Math.abs(offset(best) - track.scrollLeft) ? index : best), 0);
+
+    let shown = 0;
+    // Куда лента едет по нажатию. Пока она в пути, точки не мигают промежуточными отзывами.
+    let heading: number | null = null;
+    let arrival = 0;
+    const mark = (index: number) => {
+      shown = index;
+      dots.forEach((dot, i) => (i === index ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')));
+    };
+    const settle = () => {
+      heading = null;
+      mark(nearest());
+    };
+    const show = (index: number) => {
+      const next = (index + slides.length) % slides.length;
+      heading = next;
+      mark(next);
+      track.scrollTo({ left: offset(next) });
+      clearTimeout(arrival);
+      arrival = window.setTimeout(settle, 1200);
+    };
+
+    track.addEventListener(
+      'scroll',
+      () => {
+        const now = nearest();
+        if (heading === null) mark(now);
+        else if (now === heading && Math.abs(offset(now) - track.scrollLeft) < 2) settle();
+      },
+      { passive: true },
+    );
+    root.querySelectorAll<HTMLElement>('[data-quotes-step]').forEach((button) => {
+      button.addEventListener('click', () => show(shown + Number(button.dataset.quotesStep)));
+    });
+    dots.forEach((dot, index) => dot.addEventListener('click', () => show(index)));
+  }
+</script>

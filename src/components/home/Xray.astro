@@ -1,8 +1,10 @@
 ---
 // Блок «снаружи и изнутри»: форма 1С сдвигается и открывает свой код.
 // При первом появлении на экране форма сама отъезжает на место (вступление).
-// Код и форма остаются на русском на всех языках: кириллица 1С работает как знак.
-// Переводятся подписи сторон, подсказка и подписи для экранных читалок.
+// Код и форма английские на всех языках сайта (решение Стаса от 08.10.2026):
+// у встроенного языка 1С есть английский вариант, так блок понятен всем трём аудиториям.
+// На русской и сербской страницах фрагмент помечен lang="en".
+// По языку страницы переводятся подписи сторон, подсказка и подписи для экранных читалок.
 import type { HomeTexts } from '../../texts';
 
 interface Props {
@@ -14,47 +16,47 @@ const { texts } = Astro.props;
 
 <div class="xray-block">
   <div class="xray" role="group" aria-label={texts.label}>
-    <div class="xray-code" aria-hidden="true" lang="ru">
-<pre><span class="code-directive">&amp;НаСервере</span>
-<span class="code-keyword">Функция</span> <span class="code-name">РассчитатьСумму</span>(<span class="code-name">Строка</span>, <span class="code-name">Соглашение</span>)
+    <div class="xray-code" aria-hidden="true" lang="en">
+<pre><span class="code-directive">&amp;AtServer</span>
+<span class="code-keyword">Function</span> <span class="code-name">CalculateAmount</span>(<span class="code-name">Line</span>, <span class="code-name">Agreement</span>)
 
-    <span class="code-comment">// Скидка зависит от объёма</span>
-    <span class="code-comment">// и не выше предела по соглашению</span>
-    <span class="code-name">Цена</span> = <span class="code-name">ЦенаПоСоглашению</span>(
-        <span class="code-name">Строка</span>.<span class="code-name">Номенклатура</span>, <span class="code-name">Соглашение</span>);
-    <span class="code-name">Скидка</span> = <span class="code-name">Мин</span>(
-        <span class="code-name">СкидкаЗаОбъем</span>(<span class="code-name">Строка</span>.<span class="code-name">Количество</span>),
-        <span class="code-name">МаксимальнаяСкидка</span>(<span class="code-name">Соглашение</span>));
+    <span class="code-comment">// The discount depends on volume</span>
+    <span class="code-comment">// and is capped by the agreement</span>
+    <span class="code-name">Price</span> = <span class="code-name">AgreementPrice</span>(
+        <span class="code-name">Line</span>.<span class="code-name">Item</span>, <span class="code-name">Agreement</span>);
+    <span class="code-name">Discount</span> = <span class="code-name">Min</span>(
+        <span class="code-name">VolumeDiscount</span>(<span class="code-name">Line</span>.<span class="code-name">Quantity</span>),
+        <span class="code-name">MaxDiscount</span>(<span class="code-name">Agreement</span>));
 
-    <span class="code-keyword">Возврат</span> <span class="code-name">Окр</span>(<span class="code-name">Строка</span>.<span class="code-name">Количество</span> * <span class="code-name">Цена</span>
-        * (1 - <span class="code-name">Скидка</span> / 100), 2);
+    <span class="code-keyword">Return</span> <span class="code-name">Round</span>(<span class="code-name">Line</span>.<span class="code-name">Quantity</span> * <span class="code-name">Price</span>
+        * (1 - <span class="code-name">Discount</span> / 100), 2);
 
-<span class="code-keyword">КонецФункции</span></pre>
+<span class="code-keyword">EndFunction</span></pre>
     </div>
 
-    <div class="xray-form" aria-hidden="true" lang="ru">
+    <div class="xray-form" aria-hidden="true" lang="en">
       <div class="form1c">
-        <div class="form1c-title">Заказ клиента 0000-000042 от 06.10.2026</div>
+        <div class="form1c-title">Sales order 0000-000042 dated 10/06/2026</div>
         <div class="form1c-bar">
-          <span class="form1c-button form1c-button-main">Провести и закрыть</span>
-          <span class="form1c-button">Записать</span>
-          <span class="form1c-button">Провести</span>
-          <span class="form1c-more">Ещё</span>
+          <span class="form1c-button form1c-button-main">Post and close</span>
+          <span class="form1c-button">Save</span>
+          <span class="form1c-button">Post</span>
+          <span class="form1c-more">More</span>
         </div>
         <div class="form1c-fields">
-          <span class="form1c-label">Клиент:</span><span class="form1c-input">Кофейня «Зерно»</span>
-          <span class="form1c-label">Соглашение:</span><span class="form1c-input">Оптовое, скидка за объём</span>
-          <span class="form1c-label">Склад:</span><span class="form1c-input">Основной</span>
+          <span class="form1c-label">Customer:</span><span class="form1c-input">Bean Coffee House</span>
+          <span class="form1c-label">Agreement:</span><span class="form1c-input">Wholesale, volume discount</span>
+          <span class="form1c-label">Warehouse:</span><span class="form1c-input">Main</span>
         </div>
         <table class="form1c-table">
-          <thead><tr><th>N</th><th>Номенклатура</th><th>Кол-во</th><th>Цена</th><th>% ск.</th><th>Сумма</th></tr></thead>
+          <thead><tr><th>N</th><th>Item</th><th>Qty</th><th>Price</th><th>Disc. %</th><th>Amount</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td>Кофе в зёрнах, 1 кг</td><td>24</td><td>1 450,00</td><td>10</td><td>31 320,00</td></tr>
-            <tr><td>2</td><td>Чай чёрный, 100 г</td><td>60</td><td>320,00</td><td>15</td><td>16 320,00</td></tr>
-            <tr><td>3</td><td>Сироп карамельный</td><td>12</td><td>540,00</td><td>5</td><td>6 156,00</td></tr>
+            <tr><td>1</td><td>Coffee beans, 1 kg</td><td>24</td><td>1,450.00</td><td>10</td><td>31,320.00</td></tr>
+            <tr><td>2</td><td>Black tea, 100 g</td><td>60</td><td>320.00</td><td>15</td><td>16,320.00</td></tr>
+            <tr><td>3</td><td>Caramel syrup</td><td>12</td><td>540.00</td><td>5</td><td>6,156.00</td></tr>
           </tbody>
         </table>
-        <div class="form1c-total">Всего: <b>53 796,00</b></div>
+        <div class="form1c-total">Total: <b>53,796.00</b></div>
       </div>
     </div>
 

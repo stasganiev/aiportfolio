@@ -51,6 +51,9 @@ courses:
   format: "Format:"
   button: "Program i prijava"
   testimonials_title: "Šta kažu polaznici" # C4
+  testimonials_prev: "Prethodni utisak" # C6
+  testimonials_next: "Sledeći utisak"
+  testimonials_position: "Utisak {n}"
   cohort: "grupa {n}"
 
 companies:

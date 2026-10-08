@@ -51,6 +51,9 @@ courses:
   format: "Формат:"
   button: "Программа и запись"
   testimonials_title: "Что говорят выпускники" # C4
+  testimonials_prev: "Предыдущий отзыв" # C6
+  testimonials_next: "Следующий отзыв"
+  testimonials_position: "Отзыв {n}"
   cohort: "поток {n}"
 
 companies:
