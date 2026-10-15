@@ -2,6 +2,7 @@
 // «Компаниям»: три формата работы с командой и одна кнопка в Telegram. Цен нет.
 import { contact } from '../../data';
 import type { Locale } from '../../i18n';
+import { track } from '../../lib/analytics';
 import type { HomeTexts } from '../../texts';
 import Section from './Section.astro';
 
@@ -31,6 +32,6 @@ const { lang, texts } = Astro.props;
   </div>
 
   <div class="section-actions">
-    <a class="button button-primary" href={contact('telegram').url}>{texts.button}</a>
+    <a class="button button-primary" href={contact('telegram').url} {...track('companies-discuss')}>{texts.button}</a>
   </div>
 </Section>

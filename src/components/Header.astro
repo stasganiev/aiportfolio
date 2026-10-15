@@ -2,6 +2,7 @@
 // Шапка: знак, имя, меню, переключатели языка и темы, кнопка мобильного меню.
 import logo from '../assets/brand/logo-mark.svg';
 import { htmlLang, localeLabel, locales, localePath, useTranslations, type Locale } from '../i18n';
+import { track } from '../lib/analytics';
 import { sections } from '../lib/sections';
 
 interface Props {
@@ -34,6 +35,7 @@ const home = localePath(lang);
               hreflang={htmlLang[locale]}
               data-locale={locale}
               aria-current={locale === lang ? 'true' : undefined}
+              {...(locale === lang ? {} : track(`lang-${locale}`))}
             >
               {localeLabel[locale]}
             </a>

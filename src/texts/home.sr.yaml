@@ -10,6 +10,8 @@
 meta:
   title: "Stas Ganiev: 1C programer, autor kurseva, predavač" # M1
   description: "Stas Ganiev, Senior 1C Developer u kompaniji SOFTSWISS. U 1C-u od {sinceYear}. godine. Autor kurseva o Git-u i AI za programere, {talks|predavanje|predavanja|predavanja}, {articles|članak|članka|članaka}." # M2
+  job_title: "Senior 1C Developer" # M5
+  city: "Novi Sad"
 
 hero:
   name: "Stas Ganiev" # H1
@@ -28,6 +30,7 @@ hero:
     inside: "Iznutra"
     outside: "Spolja"
     range: "Pomerite formu da vidite kod"
+    value: "Kod je otkriven {n}%"
     hint: "Pomerite klizač: ispod forme je njen kod"
 
 now:
@@ -118,6 +121,7 @@ about:
       alt: "Fotografija kojom je Stas pobedio na konkursu časopisa Digital Photo"
       text: "Pobedio sam na čitalačkom foto-konkursu časopisa Digital Photo. Ova fotografija je objavljena u broju."
     - photo: plane
+      alt: "Stas maše stojeći na krilu ultralakog aviona"
       text: "Leteo sam kao kopilot na ultralakom avionu."
     - photo: twins
       text: "Otac blizanaca."

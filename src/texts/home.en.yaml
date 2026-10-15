@@ -10,6 +10,8 @@
 meta:
   title: "Stas Ganiev: 1C developer, course author, speaker" # M1
   description: "Stas Ganiev, Senior 1C Developer at SOFTSWISS. In 1C since {sinceYear}. Author of courses on Git and AI for developers, {talks|talk|talks}, {articles|article|articles}." # M2
+  job_title: "Senior 1C Developer" # M5
+  city: "Novi Sad"
 
 hero:
   name: "Stas Ganiev" # H1
@@ -28,6 +30,7 @@ hero:
     inside: "Inside"
     outside: "Outside"
     range: "Move the form to reveal the code"
+    value: "Code revealed: {n}%"
     hint: "Drag the slider: the form's code is underneath"
 
 now:
@@ -118,6 +121,7 @@ about:
       alt: "The photo by Stas that won the Digital Photo magazine contest"
       text: "Won the readers' photo contest of Digital Photo magazine. This shot was printed in the issue."
     - photo: plane
+      alt: "Stas waving from the wing of an ultralight aircraft"
       text: "Flew as co-pilot of an ultralight aircraft."
     - photo: twins
       text: "Father of twins."

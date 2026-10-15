@@ -24,7 +24,8 @@ export type PluralForms = z.infer<typeof pluralForms>;
 const card = z.strictObject({ title: text, text, link: text });
 
 const homeSchema = z.strictObject({
-  meta: z.strictObject({ title: text, description: text }),
+  /** job_title и city идут в разметку для поисковиков (JSON-LD), на странице их не видно. */
+  meta: z.strictObject({ title: text, description: text, job_title: text, city: text }),
   hero: z.strictObject({
     name: text,
     photo_alt: text,
@@ -38,7 +39,8 @@ const homeSchema = z.strictObject({
     }),
     primary: text,
     secondary: text,
-    xray: z.strictObject({ label: text, inside: text, outside: text, range: text, hint: text }),
+    /** value: что экранная читалка говорит о положении ползунка, {n} это доля блока в процентах. */
+    xray: z.strictObject({ label: text, inside: text, outside: text, range: text, value: text, hint: text }),
   }),
   now: z.strictObject({ work: card, teaching: card, ai: card }),
   courses: z.strictObject({

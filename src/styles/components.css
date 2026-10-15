@@ -220,6 +220,10 @@
 
 /* ---------- Секции ---------- */
 .section { padding: var(--space-10) 0 0; }
+/* Секции ниже первого экрана браузер раскладывает и рисует, когда человек к ним подходит.
+   Без этого приход каждого шрифта заставлял заново раскладывать всю страницу, и на телефоне
+   она на это время замирала. Высота до первого показа примерная, потом браузер помнит настоящую. */
+main > .section { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .section-head {
   display: flex; align-items: baseline; gap: var(--space-4);
   margin-bottom: var(--space-6); padding-bottom: var(--space-4);
@@ -271,10 +275,12 @@
   font: 500 1.35em / 1 var(--font-display); font-variant-numeric: lining-nums;
   color: var(--color-text); white-space: nowrap;
 }
-/* Цифра проявляется, когда её строка оказалась на экране: без счёта и без сдвига слов. */
+/* Цифра проявляется, когда её строка оказалась на экране: без счёта и без сдвига слов.
+   До этого она того же цвета, что текст вокруг. Читается она в любом состоянии:
+   бледная цифра не проходила проверку контраста. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .js .num { transition: opacity var(--dur-slower) var(--ease-out) var(--dur-fast); }
-  .js .num:not(.is-in) { opacity: 0.25; transition: none; }
+  .js .num { transition: color var(--dur-slower) var(--ease-out) var(--dur-fast); }
+  .js .num:not(.is-in) { color: var(--color-text-muted); transition: none; }
 }
 
 /* ---------- Репозитории ---------- */

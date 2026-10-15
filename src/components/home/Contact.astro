@@ -3,6 +3,7 @@
 // Форма отправляет письмо через EmailJS запросом из браузера. Получатель задан в шаблоне EmailJS.
 import { links } from '../../data';
 import type { Locale } from '../../i18n';
+import { trackContact } from '../../lib/analytics';
 import { emailjs } from '../../lib/emailjs';
 import { tr } from '../../lib/localized';
 import type { HomeTexts } from '../../texts';
@@ -26,7 +27,7 @@ const contacts = links.contacts.filter((item) => item.show !== false);
       {
         contacts.map((item) => (
           <li>
-            <a href={item.url}>
+            <a href={item.url} {...trackContact(item.url)}>
               <span class="contact-label">{tr(item.label, lang)}</span>
               {item.handle && <span class="contact-handle">{tr(item.handle, lang)}</span>}
             </a>
@@ -174,6 +175,7 @@ const contacts = links.contacts.filter((item) => item.show !== false);
           }),
         });
         if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
+        (window as { umami?: { track(name: string): void } }).umami?.track('form-sent');
         form.reset();
         showNote('success');
       } catch (error) {

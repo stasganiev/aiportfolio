@@ -1,6 +1,9 @@
 ---
 // Главная на трёх языках: / (EN), /ru/, /sr/.
 // Порядок секций совпадает со списком в src/lib/sections.ts.
+import { getImage } from 'astro:assets';
+
+import portrait from '../../assets/photos/portrait.jpg';
 import About from '../../components/home/About.astro';
 import Companies from '../../components/home/Companies.astro';
 import Contact from '../../components/home/Contact.astro';
@@ -12,6 +15,8 @@ import OpenSource from '../../components/home/OpenSource.astro';
 import Talks from '../../components/home/Talks.astro';
 import { defaultLocale, locales, type Locale } from '../../i18n';
 import Base from '../../layouts/Base.astro';
+import { firstScreenFonts } from '../../lib/fonts';
+import { profileSchema } from '../../lib/seo';
 import { homeTexts } from '../../texts';
 
 export function getStaticPaths() {
@@ -27,9 +32,19 @@ interface Props {
 
 const { lang } = Astro.props;
 const texts = homeTexts(lang);
+
+const photo = await getImage({ src: portrait, width: 880, format: 'jpg' });
+const schema = profileSchema({
+  site: Astro.site,
+  lang,
+  path: '',
+  title: texts.meta.title,
+  description: texts.meta.description,
+  photo: new URL(photo.src, Astro.site).href,
+});
 ---
 
-<Base lang={lang} title={texts.meta.title} description={texts.meta.description}>
+<Base lang={lang} title={texts.meta.title} description={texts.meta.description} schema={schema} fonts={firstScreenFonts[lang]}>
   <Hero lang={lang} texts={texts.hero} />
   <Now lang={lang} texts={texts.now} />
   <Courses lang={lang} texts={texts.courses} />

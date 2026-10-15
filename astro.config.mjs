@@ -5,4 +5,6 @@ export default defineConfig({
   site: 'https://ganiev.pro',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
+  // Стили встроены в страницу: отдельный запрос за ними задерживал первый экран почти на секунду.
+  build: { inlineStylesheets: 'always' },
 });

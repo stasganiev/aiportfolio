@@ -63,7 +63,17 @@ const { texts } = Astro.props;
     <span class="xray-chip xray-chip-inside" aria-hidden="true">{texts.inside}</span>
     <span class="xray-chip xray-chip-outside" aria-hidden="true">{texts.outside}</span>
 
-    <input class="xray-range" type="range" min="0" max="100" step="5" value="40" aria-label={texts.range} />
+    <input
+      class="xray-range"
+      type="range"
+      min="0"
+      max="100"
+      step="5"
+      value="40"
+      aria-label={texts.range}
+      aria-valuetext={texts.value.replace('{n}', '39')}
+      data-valuetext={texts.value}
+    />
     <div class="xray-handle" aria-hidden="true">
       <span class="xray-knob">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"></path></svg>
@@ -89,9 +99,13 @@ const { texts } = Astro.props;
       const left = box.getBoundingClientRect().left + box.clientLeft;
       return ((event.clientX - left) / box.clientWidth) * 100;
     };
+    // Экранная читалка слышит не число ползунка, а долю блока, на которой открыт код.
+    const say = (pos: number) =>
+      range.setAttribute('aria-valuetext', (range.dataset.valuetext ?? '{n}%').replace('{n}', String(Math.round(pos))));
     const place = (value: number) => {
       const pos = Math.min(MAX, Math.max(MIN, value));
       box.style.setProperty('--pos', `${pos}%`);
+      say(pos);
       return pos;
     };
     const moveTo = (value: number) => {

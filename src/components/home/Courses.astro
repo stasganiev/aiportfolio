@@ -6,6 +6,7 @@
 // под ним стоит русский оригинал с пометкой языка, отзывы подписаны как перевод.
 import { courses, testimonials } from '../../data';
 import { useTranslations, type Locale } from '../../i18n';
+import { track } from '../../lib/analytics';
 import { fill, plural } from '../../lib/format';
 import type { HomeTexts } from '../../texts';
 import Section from './Section.astro';
@@ -49,7 +50,7 @@ const count = (n: number, forms: HomeTexts['courses']['modules']) => `${n} ${plu
             <p class="card-note">
               <span>{texts.format}</span> {course.format[lang]}
             </p>
-            <a class="button button-ghost" href={course.landing} hreflang="ru">
+            <a class="button button-ghost" href={course.landing} hreflang="ru" {...track(`course-${course.id}`)}>
               {texts.button}
               <span class="visually-hidden">: {title}</span>
             </a>

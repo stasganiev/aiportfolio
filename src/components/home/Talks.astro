@@ -6,6 +6,7 @@ import { Picture } from 'astro:assets';
 import stage from '../../assets/photos/stage.jpg';
 import Entry from '../Entry.astro';
 import { localePath, type Locale } from '../../i18n';
+import { track } from '../../lib/analytics';
 import { articleEntries, talkEntries } from '../../lib/talks';
 import { useTranslations } from '../../i18n';
 import type { HomeTexts } from '../../texts';
@@ -70,7 +71,7 @@ const articleList = articleEntries(texts, lang, note);
         />
         <figcaption>{texts.photo_caption}</figcaption>
       </figure>
-      <a class="button button-ghost" href={localePath(lang, 'speaker/')}>{texts.invite}</a>
+      <a class="button button-ghost" href={localePath(lang, 'speaker/')} {...track('speaker-page')}>{texts.invite}</a>
     </div>
   </div>
 </Section>

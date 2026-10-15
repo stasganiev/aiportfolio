@@ -11,6 +11,9 @@ import SectionBlock from '../../components/SectionBlock.astro';
 import { links } from '../../data';
 import { defaultLocale, locales, localePath, useTranslations, type Locale } from '../../i18n';
 import Base from '../../layouts/Base.astro';
+import { track } from '../../lib/analytics';
+import { firstScreenFonts } from '../../lib/fonts';
+import { profileSchema } from '../../lib/seo';
 import { talkEntries } from '../../lib/talks';
 import { homeTexts, speakerTexts } from '../../texts';
 
@@ -37,15 +40,24 @@ const photos = [
 ];
 
 const talks = talkEntries(homeTexts(lang).talks, lang, useTranslations(lang)('material.inRussian'));
+
+const schema = profileSchema({
+  site: Astro.site,
+  lang,
+  path: 'speaker/',
+  title: texts.meta.title,
+  description: texts.meta.description,
+  photo: new URL(portrait.src, Astro.site).href,
+});
 ---
 
-<Base lang={lang} title={texts.meta.title} description={texts.meta.description}>
+<Base lang={lang} title={texts.meta.title} description={texts.meta.description} schema={schema} fonts={firstScreenFonts[lang]}>
   <section class="hero">
     <div class="wrap">
       <h1><span class="hero-title">{texts.head.title}</span></h1>
       <p class="hero-lead">{texts.head.lead}</p>
       <div class="hero-actions">
-        <a class="button button-primary" href={`${home}#contact`}>{texts.head.invite}</a>
+        <a class="button button-primary" href={`${home}#contact`} {...track('speaker-invite')}>{texts.head.invite}</a>
         <a class="link-more" href={links.speaker_kit.intro_video}>
           {texts.head.video} <span class="arrow" aria-hidden="true">→</span>
         </a>
@@ -110,7 +122,7 @@ const talks = talkEntries(homeTexts(lang).talks, lang, useTranslations(lang)('ma
               <span>
                 {photo.caption} · JPG, {photo.image.width}×{photo.image.height}
               </span>
-              <a class="button button-ghost" href={photo.image.src} download={photo.file}>
+              <a class="button button-ghost" href={photo.image.src} download={photo.file} {...track('photo-download')}>
                 {texts.photos.download}
                 <span class="visually-hidden">: {photo.caption}</span>
               </a>
@@ -126,7 +138,7 @@ const talks = talkEntries(homeTexts(lang).talks, lang, useTranslations(lang)('ma
       {talks.map((item) => <Entry title={item.title} original={item.original} meta={item.meta} links={item.links} />)}
     </ul>
     <div class="section-actions">
-      <a class="button button-primary" href={`${home}#contact`}>{texts.head.invite}</a>
+      <a class="button button-primary" href={`${home}#contact`} {...track('speaker-invite')}>{texts.head.invite}</a>
     </div>
   </SectionBlock>
 </Base>
@@ -162,6 +174,7 @@ const talks = talkEntries(homeTexts(lang).talks, lang, useTranslations(lang)('ma
         .join('\n\n');
       try {
         await copyText(text);
+        (window as { umami?: { track(name: string): void } }).umami?.track('bio-copy');
         button.textContent = button.dataset.labelCopied ?? label;
         if (status) status.textContent = button.dataset.labelCopied ?? '';
         setTimeout(() => {

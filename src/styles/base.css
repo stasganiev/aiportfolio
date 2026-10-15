@@ -67,7 +67,8 @@ h3 { font-size: var(--text-lg); line-height: var(--leading-snug); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  /* Вторая запись нужна: правило html:focus-within выше сильнее простого html. */
+  html, html:focus-within { scroll-behavior: auto; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;

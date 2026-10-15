@@ -179,7 +179,9 @@
   --frame-border: var(--color-line);
   --frame-shadow: var(--shadow-offset);
 
-  --focus-ring: 3px solid var(--color-accent);
+  /* Обводка фокуса берёт тёмный янтарь в светлой теме и светлый в тёмной:
+     чистый янтарь на «бумаге» даёт контраст 1,6:1, его плохо видно. */
+  --focus-ring: 3px solid var(--color-accent-text);
   --focus-offset: 3px;
   --touch-min: 44px;
 }
