@@ -1,11 +1,14 @@
 name: Deploy to GitHub Pages
 
-# Manual start only: the rebuild goes on in main, and a push must not
-# publish a half-built site. Automatic deploy returns at release.
-#
-# Until release this workflow republishes the old site. Its files are gone
-# from main, so the checkout takes the commit kept under the tag v2-legacy.
+# A push to main is a release. The weekly run refreshes the OnesTemplates
+# star and fork counters, which the build takes from the GitHub API.
+# Quick rollback: re-run the last good run, it publishes that commit again.
+# It holds until the next push or weekly run, so follow it with git revert.
 on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 5 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -18,30 +21,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          # Without a token the GitHub API allows 60 requests an hour per runner address.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
   deploy:
+    needs: build
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: e71c5886a75faae85eabfc66e06e26ac1a543fff
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v4
-        
-      - name: Collect site files
-        run: |
-          mkdir _site
-          cp -r index.html 404.html robots.txt sitemap.xml css js img _site/
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '_site'
-          
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

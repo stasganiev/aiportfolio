@@ -2,7 +2,7 @@
 
 Personal site of Stas Ganiev: Senior 1C developer, author of two courses for 1C developers, conference speaker.
 
-The site is being rebuilt. This branch holds the new version in progress. The previous version is kept under the git tag `v2-legacy` and stays online until the release.
+Live at [ganiev.pro](https://ganiev.pro). The previous version of the site is kept under the git tag `v2-legacy`.
 
 ## Stack
 
@@ -22,6 +22,7 @@ Node 22.12 or newer is required.
 | `npm run build` | Build the site into `dist/` |
 | `npm run preview` | Serve the built `dist/` locally |
 | `npm run check` | Type check `.astro` and `.ts` files |
+| `npm run og` | Rebuild the link preview images in `public/og/` from the hero texts |
 
 ## Languages
 
@@ -38,16 +39,16 @@ The language switcher is a set of plain links. It leads to the same page in anot
 ## Structure
 
 ```
-public/               favicons and the web manifest, copied to the site as is
-scripts/              helper scripts (photo processing)
+public/               favicons, the web manifest and link preview images, copied to the site as is
+scripts/              helper scripts (photo processing, link preview images)
 src/
   assets/             brand mark and photos
   components/         Header, Footer, shared blocks, home page sections in home/
   data/               site content in YAML, index.ts loads and checks it
   i18n/               interface dictionaries and language helpers
   layouts/            Base.astro: <head>, header, footer
-  lib/                shared code: section list, YAML loader, text helpers
-  pages/              home and speaker pages (one file serves all three languages), 404
+  lib/                shared code: section list, YAML loader, text helpers, SEO, analytics
+  pages/              home and speaker pages (one file serves all three languages), 404, sitemap, robots.txt
   styles/             fonts.css, tokens.css, base.css, components.css
   texts/              page texts in three languages, index.ts loads and checks them
 ```
@@ -61,4 +62,10 @@ src/
 
 ## Deployment
 
-The site is hosted on GitHub Pages. The workflow `.github/workflows/deploy.yml` starts by hand only, so a push to `main` does not change the live site. Until the release it publishes the previous version from the commit under `v2-legacy`.
+The site is hosted on GitHub Pages under the domain `ganiev.pro`. The workflow `.github/workflows/deploy.yml` builds the site and publishes `dist/`:
+
+- on every push to `main`, so a push is a release;
+- once a week, to refresh the OnesTemplates star and fork counters from GitHub;
+- by hand from the Actions tab.
+
+For a quick rollback, open the last good run of the workflow in the Actions tab and re-run it: it rebuilds and publishes that commit. This holds until the next push or weekly run, so follow it with `git revert` of the bad commit.
