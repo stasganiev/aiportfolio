@@ -1,4 +1,8 @@
-# Доклады в хронологическом порядке. Источник: work/speakers_list.md (Стас, 03.10.2026).
+# Доклады в хронологическом порядке. Файл собирает scripts/sync_profile.mjs
+# из карточки C:/AI_dev/claude/about_me/public-profile.md (раздел #talks) перед dev и build.
+# Даты, названия, площадки, места и ссылки правятся в карточке, здесь их правка затрётся.
+# Здесь правятся только переводы (title_translation, venue.en, venue.sr), featured и format.
+# «# нужен перевод»: en и sr пока русские, перевести вручную, пометка уйдёт сама.
 # featured: показывается в избранном на главной.
 # title: название на языке доклада (все доклады на русском). title_translation: перевод для EN и SR.
 # place: ключ из names.yaml. venue: строка, если название одинаково на всех языках, иначе три варианта.
@@ -157,7 +161,7 @@
     en: Why design interfaces in 1C?
     sr: Zašto dizajnirati interfejse u 1C-u?
   venue:
-    ru: Жёлтый клуб
+    ru: Желтый клуб
     en: Yellow Club
     sr: Žuti klub
   place: online

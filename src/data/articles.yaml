@@ -1,4 +1,8 @@
-# Статьи в хронологическом порядке. Источник: work/speakers_list.md (Стас, 03.10.2026).
+# Статьи в хронологическом порядке. Файл собирает scripts/sync_profile.mjs
+# из карточки C:/AI_dev/claude/about_me/public-profile.md (раздел #articles) перед dev и build.
+# Даты, названия, издания, ссылки и отметки правятся в карточке, здесь их правка затрётся.
+# Здесь правятся только переводы (title_translation, award.en, award.sr) и featured.
+# «# нужен перевод»: en и sr пока русские, перевести вручную, пометка уйдёт сама.
 # featured: показывается в избранном на главной.
 # title: название на языке статьи (все статьи на русском). title_translation: перевод для EN и SR.
 # publisher: ключ из names.yaml.
@@ -46,7 +50,7 @@
 
 - id: configurator-to-edt
   date: 2021-09
-  title: "С конфигуратора на EDT. Привычки, которые придётся поменять"
+  title: "С конфигуратора на EDT. Привычки, которые придется поменять"
   title_translation:
     en: "From 1C Designer to EDT: habits you will have to change"
     sr: Sa 1C Konfiguratora na EDT. Navike koje ćete morati da promenite

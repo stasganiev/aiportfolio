@@ -21,8 +21,8 @@ teaching:
   graduates:
     value: 55
     note: выпускники двух курсов
-    source: Стас, 01.10.2026
-    checked: 2026-10-01
+    source: карточка about_me/public-profile.md#cohorts, сумма учеников
+    checked: 2026-11-21
   mentored_developers:
     value: 10
     note: около десяти разработчиков и архитекторов
@@ -32,12 +32,12 @@ teaching:
 public:
   talks:
     value: 18
-    source: work/speakers_list.md (совпадает с числом записей в talks.yaml)
-    checked: 2026-10-03
+    source: карточка about_me/public-profile.md#talks, число строк
+    checked: 2026-11-21
   articles:
     value: 13
-    source: work/speakers_list.md (совпадает с числом записей в articles.yaml)
-    checked: 2026-10-03
+    source: карточка about_me/public-profile.md#articles, число строк
+    checked: 2026-11-21
   conferences_organized_corporate:
     value: 2
     source: about_me/achievements.md

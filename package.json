@@ -8,7 +8,10 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "sync": "node scripts/sync_profile.mjs",
+    "predev": "node scripts/sync_profile.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/sync_profile.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
