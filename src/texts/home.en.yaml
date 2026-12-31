@@ -40,7 +40,7 @@ now:
     link: "Experience"
   teaching: # N2
     title: "Teaching"
-    text: "I teach two courses of my own for 1C developers: one on Git and one on working with AI. {graduates|person has|people have} completed them."
+    text: "I am the author of two courses for 1C developers: one on Git and one on working with AI. {graduates|person has|people have} completed them."
     link: "Courses"
   ai: # N3
     title: "AI practice"

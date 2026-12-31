@@ -40,7 +40,7 @@ now:
     link: "Iskustvo"
   teaching: # N2
     title: "Obuka"
-    text: "Vodim dva autorska kursa za 1C programere: o Git-u i o radu sa AI. Završilo ih je {graduates|polaznik|polaznika|polaznika}."
+    text: "Autor sam dva kursa za 1C programere: o Git-u i o radu sa AI. Završilo ih je {graduates|polaznik|polaznika|polaznika}."
     link: "Kursevi"
   ai: # N3
     title: "AI praksa"

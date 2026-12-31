@@ -1,5 +1,5 @@
 # Отзывы выпускников. Русские цитаты дословные, сокращения отмечены многоточием в скобках.
-# Источник: формы обратной связи курсов. Согласия авторов есть (Стас, 06.10.2026).
+# Источник: формы обратной связи курсов. Согласия авторов есть (Стас, 06.10.2026). Отзыв kirill-s добавлен по решению Стаса 31.12.2026.
 # Подпись по образцу Стаса: «Имя Ф., курс, поток N». Полные фамилии на сайте не показываются.
 # Английский и сербский варианты это переводы: на сайте они подписаны как перевод с русского.
 
@@ -66,3 +66,20 @@
     ru: "Первый модуль — хорошая база: токены, контекст, галлюцинации LLM. Самое ценное — промпт-инжиниринг: готовая схема для получения рабочего кода. Чётко, без воды."
     en: "The first module is a solid foundation: tokens, context, LLM hallucinations. The most valuable part is prompt engineering: a ready-made scheme for getting working code. Clear, no fluff."
     sr: "Prvi modul je dobra osnova: tokeni, kontekst, halucinacije LLM-a. Najvrednije je prompt inženjering: gotova šema za dobijanje ispravnog koda. Jasno, bez praznih priča."
+
+# В русский текст вставлен пропущенный предлог «о» («не знал о возможностях»).
+- id: kirill-s
+  author:
+    ru: Кирилл С.
+    en: Kirill S.
+    sr: Kiril S.
+  course: ai-arsenal
+  course_label:
+    ru: AI-арсенал
+    en: AI Arsenal
+    sr: AI arsenal
+  cohort: 2
+  quote:
+    ru: Очень полезный модуль, и не только в вопросах LLM, но и в дополнительных инструментах, я не знал о возможностях автоматизации тестирования (…). Буду стараться применять в работе.
+    en: A very useful module, and not only on LLMs but also on additional tools, I did not know about the possibilities of test automation (…). I will try to apply it in my work.
+    sr: Veoma koristan modul, i to ne samo kada je reč o LLM-ovima već i o dodatnim alatima, nisam znao za mogućnosti automatizacije testiranja (…). Trudiću se da to primenim u radu.
