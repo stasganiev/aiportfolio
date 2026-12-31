@@ -1,3 +1,3 @@
 # Отпечаток карточки C:/AI_dev/claude/about_me/public-profile.md после последней синхронизации.
 # Пишет scripts/sync_profile.mjs. По нему audit.py в репо claude видит, что сайт отстаёт от карточки.
-card_sha256: 34405113580b6ec55c7204b6d425d9cbef77f5b9f264f6f221d5fe68ac735295
+card_sha256: 6e24bb9a8844d58d04f104bf10da99d230833b3faaa7475877664947a7a55ad1
