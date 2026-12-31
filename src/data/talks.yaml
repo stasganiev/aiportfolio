@@ -1,6 +1,7 @@
 # Доклады в хронологическом порядке. Файл собирает scripts/sync_profile.mjs
 # из карточки C:/AI_dev/claude/about_me/public-profile.md (раздел #talks) перед dev и build.
 # Даты, названия, площадки, места и ссылки правятся в карточке, здесь их правка затрётся.
+# Исключение: буква «ё». В карточке её нет, поставленная здесь сохраняется.
 # Здесь правятся только переводы (title_translation, venue.en, venue.sr), featured и format.
 # «# нужен перевод»: en и sr пока русские, перевести вручную, пометка уйдёт сама.
 # featured: показывается в избранном на главной.
@@ -161,7 +162,7 @@
     en: Why design interfaces in 1C?
     sr: Zašto dizajnirati interfejse u 1C-u?
   venue:
-    ru: Желтый клуб
+    ru: Жёлтый клуб
     en: Yellow Club
     sr: Žuti klub
   place: online
@@ -238,3 +239,16 @@
   format: offline
   featured: true
   slides: https://docs.google.com/presentation/d/1s9gRATgsEFiM3hnMjlpM1LIZ-19Zf2dQ/
+
+- id: cors-analyst-mk
+  date: 2026-12-18
+  title: "Двое из ларца для аналитика 1С: рабочее место с ИИ, которое знает ваш проект (мастер-класс)"
+  title_translation:
+    en: "Two Helpers from the Magic Chest for the 1C Analyst: An AI Workspace That Knows Your Project (masterclass)"
+    sr: "Dvojica pomoćnika iz čarobnog kovčega za 1C analitičara: AI radno okruženje koje poznaje vaš projekat (majstorska radionica)"
+  venue:
+    ru: Жёлтый митап №4 CORS
+    en: Yellow Meetup No. 4, CORS
+    sr: Žuti meetup br. 4, CORS
+  place: online
+  format: online

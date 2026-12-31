@@ -154,6 +154,9 @@ function scalar(value, quote = false) {
   return risky ? JSON.stringify(text) : text;
 }
 
+/** Русский текст из карточки. Если на сайте он отличается только буквой «ё», остаётся вариант сайта. */
+const keepYo = (ru, old) => (typeof old === 'string' && same(ru, old) ? old : ru);
+
 /** Перевод, который больше не соответствует русскому тексту или отсутствует: подставить русский. */
 function translated(ru, oldRu, old) {
   if (old && oldRu !== undefined && same(ru, oldRu)) return { en: old.en, sr: old.sr };
@@ -163,9 +166,9 @@ function translated(ru, oldRu, old) {
 function localizedField(ruNew, old) {
   // old: строка (одинакова на всех языках) или { ru, en, sr }
   if (typeof old === 'object' && old !== null) {
-    return { ru: ruNew, ...translated(ruNew, old.ru, old) };
+    return { ru: keepYo(ruNew, old.ru), ...translated(ruNew, old.ru, old) };
   }
-  if (typeof old === 'string' && same(old, ruNew)) return ruNew;
+  if (typeof old === 'string' && same(old, ruNew)) return old;
   if (!cyrillic.test(ruNew)) return ruNew;
   return { ru: ruNew, en: ruNew, sr: ruNew };
 }
@@ -210,7 +213,7 @@ const talks = talkRows.map((row) => {
   return {
     id: row.id,
     date: row['дата'],
-    title: row['доклад'],
+    title: keepYo(row['доклад'], old?.title),
     title_translation: translated(row['доклад'], old?.title, old?.title_translation),
     venue: localizedField(row['площадка'], old?.venue),
     place: row.place,
@@ -225,6 +228,7 @@ const talks = talkRows.map((row) => {
 const TALKS_HEADER = `# Доклады в хронологическом порядке. Файл собирает scripts/sync_profile.mjs
 # из карточки C:/AI_dev/claude/about_me/public-profile.md (раздел #talks) перед dev и build.
 # Даты, названия, площадки, места и ссылки правятся в карточке, здесь их правка затрётся.
+# Исключение: буква «ё». В карточке её нет, поставленная здесь сохраняется.
 # Здесь правятся только переводы (title_translation, venue.en, venue.sr), featured и format.
 # «${NEEDS_TRANSLATION}»: en и sr пока русские, перевести вручную, пометка уйдёт сама.
 # featured: показывается в избранном на главной.
@@ -240,12 +244,12 @@ const articles = articleRows.map((row) => {
   return {
     id: row.id,
     date: row['дата'],
-    title: row['статья'],
+    title: keepYo(row['статья'], old?.title),
     title_translation: translated(row['статья'], old?.title, old?.title_translation),
     publisher: row.publisher,
     url: row.url,
     url_part_2: row.url_part_2,
-    award: awardRu && { ru: awardRu, ...translated(awardRu, old?.award?.ru, old?.award) },
+    award: awardRu && { ru: keepYo(awardRu, old?.award?.ru), ...translated(awardRu, old?.award?.ru, old?.award) },
     featured: old?.featured,
   };
 });
@@ -253,6 +257,7 @@ const articles = articleRows.map((row) => {
 const ARTICLES_HEADER = `# Статьи в хронологическом порядке. Файл собирает scripts/sync_profile.mjs
 # из карточки C:/AI_dev/claude/about_me/public-profile.md (раздел #articles) перед dev и build.
 # Даты, названия, издания, ссылки и отметки правятся в карточке, здесь их правка затрётся.
+# Исключение: буква «ё». В карточке её нет, поставленная здесь сохраняется.
 # Здесь правятся только переводы (title_translation, award.en, award.sr) и featured.
 # «${NEEDS_TRANSLATION}»: en и sr пока русские, перевести вручную, пометка уйдёт сама.
 # featured: показывается в избранном на главной.
